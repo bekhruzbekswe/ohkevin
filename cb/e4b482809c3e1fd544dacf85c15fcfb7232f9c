@@ -1,0 +1,19 @@
+site/tools/talk-vs-type/index.html
+  s_1b36f50e53a5d1::t_78dbf80f975ba0 1-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cbe4b482809c3e1fd544dacf85c15fcfb7232f9c",
+  "prompts": {},
+  "sessions": {
+    "s_1b36f50e53a5d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3143ef8b-e396-48a3-b06f-853cb18d0a0a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "bekhruzbekswe <174773462+bekhruzbekswe@users.noreply.github.com>"
+    }
+  }
+}
