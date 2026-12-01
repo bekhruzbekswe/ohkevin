@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk vs type: how much time do your Claude Code prompts cost?</title>
+<meta name="description" content="Free calculator: how many minutes a day you spend typing prompts to Claude Code, and how many you would get back by saying them out loud. No sign-up.">
+<meta name="color-scheme" content="light">
+<style>
+  /* A free, no-signup tool for Oh Kevin's site (roadmap 21): one question people search for, answered with their own numbers.
+     Same paper, ink and gold as the Oh Kevin page; the answer is the picture. */
+  :root { color-scheme: light; --bg: #f8f3e7; --ink: #1a1a18; --soft: #66645c; --line: #e3dfd3; --gold: #F4A62A; --card: #fffdf8;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  body { background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 64rem; margin: 0 auto; padding: 2.5rem max(1.25rem, 4vw) 4rem; }
+  a { color: inherit; text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  h1 { font: 400 clamp(2.2rem, 6vw, 3.6rem)/1.05 var(--serif); letter-spacing: -.02em; max-width: 14em; text-wrap: balance; }
+  .lede { color: var(--soft); font-size: 1.15rem; margin: .9rem 0 2rem; max-width: 34em; }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.4rem; }
+  label { display: block; font-weight: 600; font-size: .95rem; }
+  .f { padding: .9rem 0; border-top: 1px solid var(--line); } .f:first-child { border-top: 0; padding-top: 0; }
+  .f .v { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .f small { display: block; color: var(--soft); font-size: .85rem; }
+  input[type=range] { width: 100%; height: 44px; accent-color: var(--ink); }
+  textarea { width: 100%; font: 16px/1.5 var(--sans); padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); resize: vertical; margin-top: .5rem; }
+  .big { font: 400 clamp(3rem, 9vw, 5.2rem)/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .big small { font: 600 1.1rem var(--sans); letter-spacing: 0; color: var(--soft); }
+  .sub { color: var(--soft); margin: .4rem 0 1.4rem; }
+  .bars { display: grid; gap: .9rem; margin: 1.2rem 0 .4rem; }
+  .bar b { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: .35rem; }
+  .bar b span { font-variant-numeric: tabular-nums; }
+  .track { height: 22px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 11px; background: var(--ink); transition: width .35s; }
+  .track.talk i { background: var(--gold); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 1.4rem; }
+  .stats div { background: var(--card); padding: .9rem 1rem; } .stats b { display: block; font: 400 1.7rem/1.1 var(--serif); font-variant-numeric: tabular-nums; } .stats span { color: var(--soft); font-size: .85rem; }
+  .how { margin-top: 2.5rem; max-width: 40em; color: var(--soft); }
+  .how h2 { font: 400 1.6rem/1.2 var(--serif); color: var(--ink); margin-bottom: .5rem; }
+  .how p + p { margin-top: .7rem; }
+  .cta { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1.3rem 1.4rem; border-radius: 18px; background: var(--ink); color: var(--bg); }
+  .cta p { flex: 1 1 18rem; } .cta a.button { padding: .8rem 1.5rem; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 600; text-decoration: none; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .result { order: -1; } }
+  @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>How much of your day goes into typing prompts?</h1>
+  <p class="lede">Set how you work with Claude Code. The answer is how long you spend typing prompts, and how much of it you would get back by saying them out loud.</p>
+  <div class="grid">
+    <form class="card" id="f" onsubmit="return false">
+      <div class="f"><label for="n">Prompts a day <span class="v" id="nv"></span></label><input id="n" type="range" min="5" max="200" step="5" value="40"></div>
+      <div class="f"><label for="w">Words in a typical prompt <span class="v" id="wv"></span></label><input id="w" type="range" min="5" max="300" step="5" value="60">
+        <small>Or paste one and it counts the words:</small><textarea id="p" rows="3" placeholder="Paste a prompt you sent today"></textarea></div>
+      <div class="f"><label for="t">Your typing speed <span class="v" id="tv"></span></label><input id="t" type="range" min="20" max="120" step="5" value="45"><small>Most people type 40 to 50 words a minute; prompts with code names are slower.</small></div>
+      <div class="f"><label for="s">Your speaking speed <span class="v" id="sv"></span></label><input id="s" type="range" min="100" max="200" step="10" value="150"><small>Conversation runs 130 to 160 words a minute.</small></div>
+    </form>
+    <section class="card result" aria-live="polite">
+      <div class="big" id="saved"></div>
+      <p class="sub" id="savedSub"></p>
+      <div class="bars">
+        <div class="bar"><b>Typing <span id="typeMin"></span></b><div class="track"><i id="typeBar"></i></div></div>
+        <div class="bar"><b>Talking <span id="talkMin"></span></b><div class="track talk"><i id="talkBar"></i></div></div>
+      </div>
+      <div class="stats"><div><b id="wk"></b><span>a week back</span></div><div><b id="mo"></b><span>a month back</span></div><div><b id="yr"></b><span>work days a year</span></div></div>
+    </section>
+  </div>
+  <section class="how">
+    <h2>How it works</h2>
+    <p>Time typing is words a day divided by your typing speed; time talking is the same words at your speaking speed. The difference is what you get back, counted over 5 work days a week and 8-hour work days a year.</p>
+    <p>It leaves out the bigger gain: saying a plan out loud tends to make it longer and clearer, and you can do it away from the keyboard.</p>
+  </section>
+  <div class="cta"><p><b>Oh Kevin</b> puts a voice on Claude Code on your Mac: you talk, it talks back, and it asks you out loud when a job needs a yes. Free and open source.</p><a class="button" href="../../">See Oh Kevin</a></div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const fmt = m => m < 60 ? `${Math.round(m)} min` : `${(m / 60).toFixed(m < 600 ? 1 : 0)} h`;
+  const keep = ['n', 'w', 't', 's'];
+  try { const v = JSON.parse(localStorage.getItem('talk-vs-type') || '{}'); for (const k of keep) if (v[k]) $(k).value = v[k]; } catch (e) {}
+  function draw() {
+    const n = +$('n').value, w = +$('w').value, t = +$('t').value, s = +$('s').value;
+    $('nv').textContent = n; $('wv').textContent = w; $('tv').textContent = `${t} wpm`; $('sv').textContent = `${s} wpm`;
+    const typing = n * w / t, talking = n * w / s, saved = Math.max(0, typing - talking);
+    $('saved').innerHTML = `${Math.round(saved)}<small> min a day back</small>`;
+    $('savedSub').textContent = `${n} prompts of ${w} words: ${fmt(typing)} typing, ${fmt(talking)} talking.`;
+    $('typeMin').textContent = fmt(typing); $('talkMin').textContent = fmt(talking);
+    $('typeBar').style.width = '100%'; $('talkBar').style.width = `${typing ? talking / typing * 100 : 0}%`;
+    $('wk').textContent = fmt(saved * 5); $('mo').textContent = fmt(saved * 21); $('yr').textContent = (saved * 230 / 480).toFixed(1);
+    try { localStorage.setItem('talk-vs-type', JSON.stringify(Object.fromEntries(keep.map(k => [k, $(k).value])))); } catch (e) {}
+  }
+  for (const k of keep) $(k).addEventListener('input', draw);
+  $('p').addEventListener('input', () => { const words = $('p').value.trim().split(/\s+/).filter(Boolean).length; if (words) { $('w').value = Math.min(300, Math.max(5, Math.round(words / 5) * 5)); draw(); } });
+  draw();
+}
+</script>
+</body>
+</html>
